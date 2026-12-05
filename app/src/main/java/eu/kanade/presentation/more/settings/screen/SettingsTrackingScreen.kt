@@ -48,6 +48,7 @@ import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
 import mihon.app.di.appGraph
 import mihon.icons.lucide.Lucide
 import mihon.icons.lucide.automirrored.CircleQuestionMark
@@ -63,7 +64,8 @@ import tachiyomi.presentation.core.components.graphite.GSecondaryButton
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.theme.GSpace
 
-object SettingsTrackingScreen : SearchableSettings {
+@Serializable
+data object SettingsTrackingScreen : SearchableSettings {
 
     @ReadOnlyComposable
     @Composable

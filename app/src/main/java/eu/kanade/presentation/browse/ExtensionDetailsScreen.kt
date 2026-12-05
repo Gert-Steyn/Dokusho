@@ -44,9 +44,11 @@ import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
 import eu.kanade.presentation.more.settings.widget.TrailingWidgetBuffer
 import eu.kanade.tachiyomi.extension.model.Extension
 import eu.kanade.tachiyomi.source.ConfigurableSource
+import eu.kanade.tachiyomi.source.displayName
 import eu.kanade.tachiyomi.ui.browse.extension.details.ExtensionDetailsViewModel
 import eu.kanade.tachiyomi.util.system.LocaleHelper
 import eu.kanade.tachiyomi.util.system.copyToClipboard
+import eu.kanade.tachiyomi.util.system.startActivityOrToast
 import mihon.icons.lucide.Lucide
 import mihon.icons.lucide.icons.Glasses
 import mihon.icons.lucide.icons.Settings
@@ -155,7 +157,7 @@ private fun ExtensionDetails(
                 onClickAppInfo = {
                     Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
                         data = Uri.fromParts("package", extension.pkgName, null)
-                        context.startActivity(this)
+                        context.startActivityOrToast(this)
                     }
                     Unit
                 }.takeIf { extension.isShared },
@@ -424,7 +426,7 @@ private fun SourceSwitchPreference(
     TextPreferenceWidget(
         modifier = modifier,
         title = if (source.labelAsName) {
-            source.source.toString()
+            source.source.displayName
         } else {
             LocaleHelper.getSourceDisplayName(source.source.lang, context)
         },

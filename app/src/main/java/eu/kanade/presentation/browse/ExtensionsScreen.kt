@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
@@ -24,15 +25,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import cafe.adriel.voyager.navigator.LocalNavigator
-import cafe.adriel.voyager.navigator.currentOrThrow
+import androidx.compose.ui.window.DialogProperties
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.presentation.browse.components.BaseBrowseItem
 import eu.kanade.presentation.browse.components.ExtensionIcon
 import eu.kanade.presentation.browse.components.ExtensionPill
 import eu.kanade.presentation.browse.components.label
 import eu.kanade.presentation.components.WarningBanner
-import eu.kanade.presentation.more.settings.screen.browse.ExtensionStoresScreen
 import eu.kanade.presentation.util.rememberRequestPackageInstallsPermissionState
 import eu.kanade.tachiyomi.extension.model.Extension
 import eu.kanade.tachiyomi.extension.model.InstallStep
@@ -41,6 +40,8 @@ import eu.kanade.tachiyomi.ui.browse.extension.ExtensionsViewModel
 import eu.kanade.tachiyomi.util.system.LocaleHelper
 import eu.kanade.tachiyomi.util.system.copyToClipboard
 import eu.kanade.tachiyomi.util.system.launchRequestPackageInstallsPermission
+import mihon.core.navigation.ExtensionStoresRoute
+import mihon.core.navigation.LocalNavigator
 import mihon.domain.extension.model.ExtensionStore
 import mihon.icons.lucide.Lucide
 import mihon.icons.lucide.icons.Download
@@ -53,6 +54,7 @@ import mihon.icons.lucide.icons.X
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.FastScrollLazyColumn
+import tachiyomi.presentation.core.components.graphite.GDangerButton
 import tachiyomi.presentation.core.components.graphite.GDialog
 import tachiyomi.presentation.core.components.graphite.GGhostButton
 import tachiyomi.presentation.core.components.graphite.GIconButton
@@ -83,7 +85,7 @@ fun ExtensionScreen(
     onClickUpdateAll: () -> Unit,
     onRefresh: () -> Unit,
 ) {
-    val navigator = LocalNavigator.currentOrThrow
+    val navigator = LocalNavigator.current
 
     PullRefresh(
         refreshing = state.isRefreshing,
@@ -105,7 +107,7 @@ fun ExtensionScreen(
                         EmptyScreenAction(
                             stringRes = MR.strings.extensionStores,
                             icon = Lucide.Icons.Settings,
-                            onClick = { navigator.push(ExtensionStoresScreen()) },
+                            onClick = { navigator.push(ExtensionStoresRoute) },
                         ),
                     ),
                 )
@@ -164,7 +166,7 @@ private fun ExtensionContent(
         state.items.forEach { (header, items) ->
             item(
                 contentType = "header",
-                key = "extensionHeader-${header.hashCode()}",
+                key = header.key,
             ) {
                 when (header) {
                     is ExtensionUiModel.Header.Resource -> {
@@ -197,13 +199,7 @@ private fun ExtensionContent(
             items(
                 items = items,
                 contentType = { "item" },
-                key = { item ->
-                    when (item.extension) {
-                        is Extension.NotLoaded -> "extension-not-loaded-${item.hashCode()}"
-                        is Extension.Loaded -> "extension-loaded-${item.hashCode()}"
-                        is Extension.Available -> "extension-available-${item.hashCode()}"
-                    }
-                },
+                key = { it.key },
             ) { item ->
                 ExtensionItem(
                     modifier = Modifier.animateItem(),
@@ -635,6 +631,59 @@ private fun ExtensionTrustDialog(
             GGhostButton(
                 text = stringResource(MR.strings.ext_uninstall),
                 onClick = onClickDismiss,
+            )
+        },
+        onDismissRequest = onDismissRequest,
+    )
+}
+
+/**
+ * Confirms uninstalling a privately installed extension, laid out like the system package installer's prompt.
+ */
+@Composable
+fun PrivateExtensionUninstallDialog(
+    extension: Extension,
+    onConfirm: () -> Unit,
+    onDismissRequest: () -> Unit,
+) {
+    GDialog(
+        modifier = Modifier
+            .padding(horizontal = GSpace.s7)
+            .fillMaxWidth(),
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+        title = {
+            Text(text = stringResource(MR.strings.ext_confirm_uninstall))
+        },
+        text = {
+            Row(
+                modifier = Modifier.padding(vertical = GSpace.s3),
+                horizontalArrangement = Arrangement.spacedBy(GSpace.s4),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                ExtensionIcon(
+                    extension = extension,
+                    modifier = Modifier.size(40.dp),
+                )
+                Text(
+                    text = extension.name,
+                    color = Graphite.colors.text,
+                    style = Graphite.type.body,
+                )
+            }
+        },
+        confirmButton = {
+            GDangerButton(
+                text = stringResource(MR.strings.ext_uninstall),
+                onClick = {
+                    onConfirm()
+                    onDismissRequest()
+                },
+            )
+        },
+        dismissButton = {
+            GGhostButton(
+                text = stringResource(MR.strings.action_cancel),
+                onClick = onDismissRequest,
             )
         },
         onDismissRequest = onDismissRequest,

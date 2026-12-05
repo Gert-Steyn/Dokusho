@@ -34,7 +34,7 @@ internal fun ColumnScope.ReadingModePage(viewModel: ReaderSettingsViewModel) {
     val manga by viewModel.mangaFlow.collectAsState()
     val readingMode = remember(manga) { ReadingMode.fromPreference(manga?.readingMode?.toInt()) }
     SettingsChipRow(MR.strings.pref_category_reading_mode) {
-        ReadingMode.entries.map {
+        ReadingMode.entries.forEach {
             GChip(
                 text = stringResource(it.stringRes),
                 selected = it == readingMode,
@@ -45,7 +45,7 @@ internal fun ColumnScope.ReadingModePage(viewModel: ReaderSettingsViewModel) {
 
     val orientation = remember(manga) { ReaderOrientation.fromPreference(manga?.readerOrientation?.toInt()) }
     SettingsChipRow(MR.strings.rotation_type) {
-        ReaderOrientation.entries.map {
+        ReaderOrientation.entries.forEach {
             GChip(
                 text = stringResource(it.stringRes),
                 selected = it == orientation,
@@ -77,7 +77,7 @@ private fun ColumnScope.PagerViewerSettings(viewModel: ReaderSettingsViewModel) 
 
     val imageScaleType by viewModel.preferences.imageScaleType.collectAsState()
     SettingsChipRow(MR.strings.pref_image_scale_type) {
-        ReaderPreferences.ImageScaleType.mapIndexed { index, it ->
+        ReaderPreferences.ImageScaleType.forEachIndexed { index, it ->
             GChip(
                 text = stringResource(it),
                 selected = imageScaleType == index + 1,
@@ -88,7 +88,7 @@ private fun ColumnScope.PagerViewerSettings(viewModel: ReaderSettingsViewModel) 
 
     val zoomStart by viewModel.preferences.zoomStart.collectAsState()
     SettingsChipRow(MR.strings.pref_zoom_start) {
-        ReaderPreferences.ZoomStart.mapIndexed { index, it ->
+        ReaderPreferences.ZoomStart.forEachIndexed { index, it ->
             GChip(
                 text = stringResource(it),
                 selected = zoomStart == index + 1,
@@ -214,7 +214,7 @@ internal fun TapZonesItems(
     onSelectInvertMode: (ReaderPreferences.TappingInvertMode) -> Unit,
 ) {
     SettingsChipRow(MR.strings.pref_viewer_nav) {
-        ReaderPreferences.TapZones.mapIndexed { index, it ->
+        ReaderPreferences.TapZones.forEachIndexed { index, it ->
             GChip(
                 text = stringResource(it),
                 selected = selected == index,
@@ -225,7 +225,7 @@ internal fun TapZonesItems(
 
     if (selected != 5) {
         SettingsChipRow(MR.strings.pref_read_with_tapping_inverted) {
-            ReaderPreferences.TappingInvertMode.entries.map {
+            ReaderPreferences.TappingInvertMode.entries.forEach {
                 GChip(
                     text = stringResource(it.titleRes),
                     selected = it == invertMode,

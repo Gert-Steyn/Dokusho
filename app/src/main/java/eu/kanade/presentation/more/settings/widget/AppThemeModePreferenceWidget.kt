@@ -38,7 +38,7 @@ internal fun AppThemeModePreferenceWidget(
                     .border(GSize.border, Graphite.colors.borderSubtle, GRadius.control)
                     .padding(GSpace.s1),
             ) {
-                options.onEachIndexed { index, (mode, labelRes) ->
+                options.entries.forEachIndexed { index, (mode, labelRes) ->
                     SegmentedButton(
                         checked = mode == value,
                         onCheckedChange = { onItemClick(mode) },

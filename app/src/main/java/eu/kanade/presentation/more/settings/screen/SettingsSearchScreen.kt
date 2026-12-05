@@ -41,12 +41,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
-import cafe.adriel.voyager.navigator.LocalNavigator
-import cafe.adriel.voyager.navigator.currentOrThrow
+import androidx.navigation3.runtime.NavKey
 import eu.kanade.presentation.components.UpIcon
 import eu.kanade.presentation.more.settings.Preference
-import eu.kanade.presentation.util.Screen
 import kotlinx.coroutines.flow.collectLatest
+import mihon.core.navigation.LocalBackButtonVisibility
+import mihon.core.navigation.LocalNavigator
 import mihon.icons.lucide.Lucide
 import mihon.icons.lucide.icons.X
 import tachiyomi.i18n.MR
@@ -57,98 +57,93 @@ import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.theme.GSpace
 import tachiyomi.presentation.core.theme.Graphite
 import tachiyomi.presentation.core.util.runOnEnterKeyPressed
-import cafe.adriel.voyager.core.screen.Screen as VoyagerScreen
 
-class SettingsSearchScreen : Screen() {
+@Composable
+fun SettingsSearchScreen() {
+    val navigator = LocalNavigator.current
+    val softKeyboardController = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
+    val focusRequester = remember { FocusRequester() }
+    val listState = rememberLazyListState()
 
-    @Composable
-    override fun Content() {
-        val navigator = LocalNavigator.currentOrThrow
-        val softKeyboardController = LocalSoftwareKeyboardController.current
-        val focusManager = LocalFocusManager.current
-        val focusRequester = remember { FocusRequester() }
-        val listState = rememberLazyListState()
-
-        // Hide keyboard on change screen
-        DisposableEffect(Unit) {
-            onDispose {
-                softKeyboardController?.hide()
-            }
+    // Hide keyboard on change screen
+    DisposableEffect(Unit) {
+        onDispose {
+            softKeyboardController?.hide()
         }
+    }
 
-        // Hide keyboard on outside text field is touched
-        LaunchedEffect(listState.isScrollInProgress) {
-            if (listState.isScrollInProgress) {
-                focusManager.clearFocus()
-            }
+    // Hide keyboard on outside text field is touched
+    LaunchedEffect(listState.isScrollInProgress) {
+        if (listState.isScrollInProgress) {
+            focusManager.clearFocus()
         }
+    }
 
-        // Request text field focus on launch
-        LaunchedEffect(focusRequester) {
-            focusRequester.requestFocus()
-        }
+    // Request text field focus on launch
+    LaunchedEffect(focusRequester) {
+        focusRequester.requestFocus()
+    }
 
-        val textFieldState = rememberTextFieldState()
-        Scaffold(
-            topBar = {
-                Column {
-                    TopAppBar(
-                        navigationIcon = {
-                            val canPop = remember { navigator.canPop }
-                            if (canPop) {
-                                IconButton(onClick = navigator::pop) {
-                                    UpIcon()
+    val textFieldState = rememberTextFieldState()
+    Scaffold(
+        topBar = {
+            Column {
+                TopAppBar(
+                    navigationIcon = {
+                        if (LocalBackButtonVisibility.current) {
+                            IconButton(onClick = navigator::pop) {
+                                UpIcon()
+                            }
+                        }
+                    },
+                    title = {
+                        BasicTextField(
+                            state = textFieldState,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .focusRequester(focusRequester)
+                                .runOnEnterKeyPressed(action = focusManager::clearFocus),
+                            textStyle = Graphite.type.body
+                                .copy(color = Graphite.colors.text),
+                            lineLimits = TextFieldLineLimits.SingleLine,
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                            onKeyboardAction = { focusManager.clearFocus() },
+                            cursorBrush = SolidColor(Graphite.colors.accent),
+                            decorator = {
+                                if (textFieldState.text.isEmpty()) {
+                                    Text(
+                                        text = stringResource(MR.strings.action_search_settings),
+                                        color = Graphite.colors.textSecondary,
+                                        style = Graphite.type.body,
+                                    )
                                 }
-                            }
-                        },
-                        title = {
-                            BasicTextField(
-                                state = textFieldState,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .focusRequester(focusRequester)
-                                    .runOnEnterKeyPressed(action = focusManager::clearFocus),
-                                textStyle = Graphite.type.body
-                                    .copy(color = Graphite.colors.text),
-                                lineLimits = TextFieldLineLimits.SingleLine,
-                                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                                onKeyboardAction = { focusManager.clearFocus() },
-                                cursorBrush = SolidColor(Graphite.colors.accent),
-                                decorator = {
-                                    if (textFieldState.text.isEmpty()) {
-                                        Text(
-                                            text = stringResource(MR.strings.action_search_settings),
-                                            color = Graphite.colors.textSecondary,
-                                            style = Graphite.type.body,
-                                        )
-                                    }
-                                    it()
-                                },
+                                it()
+                            },
+                        )
+                    },
+                    actions = {
+                        if (textFieldState.text.isNotEmpty()) {
+                            GIconButton(
+                                icon = Lucide.Icons.X,
+                                contentDescription = null,
+                                onClick = { textFieldState.clearText() },
+                                tint = Graphite.colors.textSecondary,
                             )
-                        },
-                        actions = {
-                            if (textFieldState.text.isNotEmpty()) {
-                                GIconButton(
-                                    icon = Lucide.Icons.X,
-                                    contentDescription = null,
-                                    onClick = { textFieldState.clearText() },
-                                    tint = Graphite.colors.textSecondary,
-                                )
-                            }
-                        },
-                    )
-                    HorizontalDivider()
-                }
-            },
-        ) { contentPadding ->
-            SearchResult(
-                searchKey = { textFieldState.text.toString() },
-                listState = listState,
-                contentPadding = contentPadding,
-            ) { result ->
-                SearchableSettings.highlightKey = result.highlightKey
-                navigator.replace(result.route)
+                        }
+                    },
+                )
+                HorizontalDivider()
             }
+        },
+    ) { contentPadding ->
+        SearchResult(
+            searchKey = { textFieldState.text.toString() },
+            listState = listState,
+            contentPadding = contentPadding,
+        ) { result ->
+            SearchableSettings.highlightKey = result.highlightKey
+            navigator.replace(result.route)
         }
     }
 }
@@ -187,10 +182,7 @@ private fun SearchResult(
                     contentPadding = contentPadding,
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    items(
-                        items = it,
-                        key = { i -> i.hashCode() },
-                    ) { item ->
+                    items(items = it) { item ->
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -271,11 +263,11 @@ private fun search(index: List<SettingsData>, searchKey: String, isLtr: Boolean)
 @Composable
 @NonRestartableComposable
 private fun getIndex() = settingScreens
-    .map { screen ->
+    .map { route ->
         SettingsData(
-            title = stringResource(screen.getTitleRes()),
-            route = screen,
-            contents = screen.getPreferences(),
+            title = stringResource(route.getTitleRes()),
+            route = route,
+            contents = route.getPreferences(),
         )
     }
 
@@ -307,12 +299,12 @@ private val settingScreens = listOf(
 
 private data class SettingsData(
     val title: String,
-    val route: VoyagerScreen,
+    val route: NavKey,
     val contents: List<Preference>,
 )
 
 private data class SearchResultItem(
-    val route: VoyagerScreen,
+    val route: NavKey,
     val title: String,
     val breadcrumbs: String,
     val highlightKey: String,

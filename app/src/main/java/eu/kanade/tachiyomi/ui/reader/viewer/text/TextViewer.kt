@@ -192,6 +192,12 @@ class TextViewer(val activity: ReaderActivity) : Viewer {
         scrollByPage(forward = false)
     }
 
+    override val isScrollable = true
+
+    override fun scrollBy(distance: Float) {
+        scope.launch { listState.scrollBy(distance) }
+    }
+
     private fun scrollToPage(pageIndex: Int) {
         val row = layout?.rows?.indexOfFirst { it.pageIndex == pageIndex } ?: -1
         // Not a suspending scroll: the position has to be in place before the first page is reported as read.

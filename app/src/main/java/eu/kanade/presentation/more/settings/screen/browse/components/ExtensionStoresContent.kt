@@ -5,13 +5,20 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import coil3.compose.AsyncImage
 import mihon.domain.extension.model.ExtensionStore
 import mihon.icons.lucide.Lucide
 import mihon.icons.lucide.automirrored.Tag
@@ -24,6 +31,8 @@ import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.graphite.GCard
 import tachiyomi.presentation.core.components.graphite.GIconButton
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.GRadius
+import tachiyomi.presentation.core.theme.GSize
 import tachiyomi.presentation.core.theme.GSpace
 import tachiyomi.presentation.core.theme.Graphite
 
@@ -76,11 +85,7 @@ private fun ExtensionStoresListItem(
                 .fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(
-                imageVector = Lucide.AutoMirrored.Tag,
-                contentDescription = null,
-                tint = Graphite.colors.textMuted,
-            )
+            ExtensionStoreIcon(store = store)
             Text(
                 text = store.name,
                 modifier = Modifier.padding(start = GSpace.s5),
@@ -118,5 +123,30 @@ private fun ExtensionStoresListItem(
                 onClick = onDelete,
             )
         }
+    }
+}
+
+@Composable
+private fun ExtensionStoreIcon(
+    store: ExtensionStore,
+    modifier: Modifier = Modifier,
+) {
+    var failed by remember(store.iconUrl) { mutableStateOf(false) }
+    if (store.iconUrl != null && !failed) {
+        AsyncImage(
+            model = store.iconUrl,
+            contentDescription = null,
+            onError = { failed = true },
+            modifier = modifier
+                .size(GSize.icon)
+                .clip(GRadius.tag),
+        )
+    } else {
+        Icon(
+            imageVector = Lucide.AutoMirrored.Tag,
+            contentDescription = null,
+            tint = Graphite.colors.textMuted,
+            modifier = modifier,
+        )
     }
 }

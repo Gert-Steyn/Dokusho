@@ -46,7 +46,7 @@ internal fun ColumnScope.GeneralPage(viewModel: ReaderSettingsViewModel) {
     val flashColor by flashColorPref.collectAsState()
 
     SettingsChipRow(MR.strings.pref_reader_theme) {
-        themes.map { (labelRes, value) ->
+        themes.forEach { (labelRes, value) ->
             GChip(
                 text = stringResource(labelRes),
                 selected = readerTheme == value,
@@ -152,7 +152,7 @@ internal fun ColumnScope.GeneralPage(viewModel: ReaderSettingsViewModel) {
             },
         )
         SettingsChipRow(MR.strings.pref_flash_with) {
-            flashColors.map { (labelRes, value) ->
+            flashColors.forEach { (labelRes, value) ->
                 GChip(
                     text = stringResource(labelRes),
                     selected = flashColor == value,

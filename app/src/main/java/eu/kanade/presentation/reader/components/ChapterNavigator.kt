@@ -41,10 +41,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import eu.kanade.presentation.theme.TachiyomiPreviewTheme
-import eu.kanade.presentation.util.isTabletUi
 import mihon.icons.lucide.Lucide
 import mihon.icons.lucide.icons.SkipBack
 import mihon.icons.lucide.icons.SkipForward
+import mihon.presentation.core.util.isTabletUi
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.graphite.graphiteSliderColors
 import tachiyomi.presentation.core.i18n.stringResource

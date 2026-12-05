@@ -140,7 +140,7 @@ private fun ColumnScope.FilterPage(
         }
         else -> {
             HeadingItem(MR.strings.action_filter_tracked)
-            trackers.map { service ->
+            trackers.forEach { service ->
                 val filterTracker by viewModel.libraryPreferences.filterTracking(service.id.toInt()).collectAsState()
                 TriStateItem(
                     label = service.name,
@@ -181,7 +181,7 @@ private fun ColumnScope.SortPage(
         )
     }
 
-    options.map { (titleRes, mode) ->
+    options.forEach { (titleRes, mode) ->
         if (mode == LibrarySort.Type.Random) {
             BaseSortItem(
                 label = stringResource(titleRes),
@@ -191,7 +191,7 @@ private fun ColumnScope.SortPage(
                     viewModel.setSort(category, mode, LibrarySort.Direction.Ascending)
                 },
             )
-            return@map
+            return@forEach
         }
         SortItem(
             label = stringResource(titleRes),
@@ -229,7 +229,7 @@ private fun ColumnScope.DisplayPage(
 ) {
     val displayMode by viewModel.libraryPreferences.displayMode.collectAsState()
     SettingsChipRow(MR.strings.action_display_mode) {
-        displayModes.map { (titleRes, mode) ->
+        displayModes.forEach { (titleRes, mode) ->
             GChip(
                 text = stringResource(titleRes),
                 selected = displayMode == mode,
